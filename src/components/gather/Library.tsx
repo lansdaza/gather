@@ -36,7 +36,7 @@ function KeyField({ value, onChange }: { value: string; onChange: (v: string) =>
   return (
     <label className="grid gap-1 text-xs">
       <span className="text-muted-foreground">Library key <span className="opacity-60">(from Zach, asked once)</span></span>
-      <input type="password" value={value} onChange={(e) => onChange(e.target.value)} className="h-8 rounded-sm border bg-background px-2 text-sm outline-none focus:border-ring" />
+      <input type="password" value={value} onChange={(e) => onChange(e.target.value)} className="h-8 rounded-lg bg-secondary px-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
     </label>
   );
 }
@@ -51,7 +51,7 @@ export function SaveToLibrary({ c }: { c: Collection }) {
   const field = (k: keyof typeof f, label: string, ph = "") => (
     <label className="grid gap-1 text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <input value={f[k]} placeholder={ph} onChange={(e) => setF({ ...f, [k]: e.target.value })} className="h-8 rounded-sm border bg-background px-2 text-sm outline-none focus:border-ring" />
+      <input value={f[k]} placeholder={ph} onChange={(e) => setF({ ...f, [k]: e.target.value })} className="h-8 rounded-lg bg-secondary px-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
     </label>
   );
   const save = async () => {
@@ -110,7 +110,7 @@ export function SaveToLibrary({ c }: { c: Collection }) {
           </div>
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => setOpen(false)} disabled={!!busy}>Cancel</Button>
-            <Button size="sm" onClick={save} disabled={!!busy}>{busy ? <><Loader2 className="animate-spin" /> {busy}</> : "Save for the team"}</Button>
+            <Button variant="live" size="sm" onClick={save} disabled={!!busy}>{busy ? <><Loader2 className="animate-spin" /> {busy}</> : "Save for the team"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -143,7 +143,7 @@ export function LibraryButton() {
   const studios = new Set((items ?? []).map((e) => e.studio)).size;
   return (
     <>
-      <Button variant="outline" size="xs" onClick={() => setOpen(true)}><LibraryIcon /> Library</Button>
+      <Button variant="ghost" size="xs" className="hover:bg-background/70" onClick={() => setOpen(true)}><LibraryIcon /> Library</Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>

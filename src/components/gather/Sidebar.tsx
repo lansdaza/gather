@@ -41,7 +41,7 @@ export function Sidebar() {
                 autoFocus
                 defaultValue={c.name}
                 aria-label="Collection name"
-                className="h-6 min-w-0 flex-1 rounded-sm border bg-background px-1.5 text-xs outline-none focus:border-ring"
+                className="h-6 min-w-0 flex-1 rounded-lg bg-secondary px-1.5 text-xs outline-none focus:ring-2 focus:ring-ring"
                 onBlur={(e) => {
                   const v = e.target.value.trim();
                   if (v) update(c.id, (x) => ({ ...x, name: v }));

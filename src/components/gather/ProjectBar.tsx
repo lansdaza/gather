@@ -16,7 +16,7 @@ export function ProjectBar({ c }: { c: Collection }) {
             const v = e.target.value;
             update(c.id, (x) => ({ ...x, name: v, settings: x.settings.title === x.name ? { ...x.settings, title: v } : x.settings }));
           }}
-          className="w-full truncate rounded-sm bg-transparent font-display text-lg font-semibold tracking-tight outline-none hover:bg-accent/60 focus:bg-background focus:ring-1 focus:ring-ring"
+          className="w-full truncate rounded-sm bg-transparent font-display text-[22px] font-medium tracking-[-0.035em] outline-none hover:bg-accent/60 focus:bg-background focus:ring-2 focus:ring-ring"
         />
         <div className="meta flex items-center gap-2 truncate">
           {c.sourceUrl ? (

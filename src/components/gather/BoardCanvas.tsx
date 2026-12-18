@@ -35,7 +35,7 @@ function SortableTile({ asset, rect, selected, onSelect, markVideos }: { asset: 
       <div
         className={cn(
           "pointer-events-none absolute inset-0",
-          selected && "ring-[6px] ring-inset ring-primary",
+          selected && "ring-[6px] ring-inset ring-foreground",
           isOver && !isDragging && "ring-[6px] ring-inset ring-foreground/40",
         )}
       />
@@ -84,7 +84,7 @@ export function BoardCanvas({ c }: { c: Collection }) {
         {boards.length === 0 ? (
           <div className="flex h-full items-center justify-center p-10 text-center">
             <div>
-              <p className="font-display text-lg font-medium">No tiles on boards</p>
+              <p className="font-display text-xl font-medium tracking-[-0.03em]">No tiles on boards</p>
               <p className="meta mt-1">Tick assets in the tray below to place them on boards.</p>
             </div>
           </div>
@@ -109,7 +109,7 @@ export function BoardCanvas({ c }: { c: Collection }) {
                       <div className="absolute left-0 top-0 origin-top-left" style={{ width: size.width, height: size.height, transform: `scale(${scale})`, backgroundColor: s.boardBg }}>
                         {s.showTitle && (
                           <div className="absolute flex items-center justify-between" style={{ left: s.padding, right: s.padding, top: s.padding, height: TITLE_BAND - 16 }}>
-                            <span className="font-display font-semibold text-foreground" style={{ fontSize: 34 }}>{s.title || "Untitled"}</span>
+                            <span className="font-display font-medium tracking-[-0.03em] text-foreground" style={{ fontSize: 34 }}>{s.title || "Untitled"}</span>
                             <span className="font-mono text-muted-foreground" style={{ fontSize: 18 }}>
                               {String(bi + 1).padStart(2, "0")} / {String(boards.length).padStart(2, "0")}
                             </span>

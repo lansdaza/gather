@@ -4,10 +4,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Same look as Primary Taste: white page, ink at 90%, greys by opacity,
+   Neue Haas Grotesk for everything, Geist Mono for labels, Primary lime for what is live. */
+@font-face { font-family: "NHG"; src: url("/fonts/NHG-55Rg.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "NHG"; src: url("/fonts/NHG-65Md.otf") format("opentype"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("/fonts/GeistMono.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "NHG", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "NHG", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --color-lime: var(--lime);
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);
@@ -43,34 +50,68 @@
 }
 
 :root {
-  --radius: 0.25rem;
-  --background: oklch(0.975 0.005 85);
-  --foreground: oklch(0.18 0.005 70);
-  --card: oklch(0.985 0.006 85);
-  --card-foreground: oklch(0.18 0.005 70);
-  --popover: oklch(0.99 0.004 85);
-  --popover-foreground: oklch(0.18 0.005 70);
-  --primary: oklch(0.6 0.165 42);
-  --primary-foreground: oklch(0.99 0.004 85);
-  --secondary: oklch(0.945 0.006 80);
-  --secondary-foreground: oklch(0.22 0.005 70);
-  --muted: oklch(0.945 0.006 80);
-  --muted-foreground: oklch(0.52 0.008 70);
-  --accent: oklch(0.935 0.008 75);
-  --accent-foreground: oklch(0.18 0.005 70);
-  --destructive: oklch(0.55 0.2 27);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.89 0.006 75);
-  --input: oklch(0.87 0.006 75);
-  --ring: oklch(0.6 0.165 42);
-  --canvas: oklch(0.915 0.003 80);
-  --panel: oklch(0.985 0.006 85);
-  --board: oklch(1 0 0);
-  --placeholder: oklch(0.92 0.006 75);
-  --warning: oklch(0.62 0.13 70);
-  --success: oklch(0.55 0.1 150);
-  --shadow-panel-value: 0 1px 2px oklch(0.2 0.01 70 / 0.05);
-  --shadow-board-value: 0 1px 2px oklch(0.2 0.01 70 / 0.06), 0 8px 24px -12px oklch(0.2 0.01 70 / 0.12);
+  --radius: 10px;
+  --lime: #c8ff54;
+  --background: #ffffff;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a1a;
+  --primary: #1a1a1a;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f1;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f6f6f5;
+  --muted-foreground: #858585;
+  --accent: #ececeb;
+  --accent-foreground: #1a1a1a;
+  --destructive: #e5484d;
+  --destructive-foreground: #ffffff;
+  --border: #ebebeb;
+  --input: #e0e0e0;
+  --ring: #1a1a1a;
+  --canvas: #f6f6f5;
+  --panel: #ffffff;
+  --board: #ffffff;
+  --placeholder: #efefee;
+  --warning: #c98a00;
+  --success: #1f9d55;
+  --frost: blur(30px) saturate(1.6);
+  --pill: rgba(232, 232, 232, 0.72);
+  --pill2: rgba(218, 218, 218, 0.88);
+  --shadow-panel-value: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-board-value: 0 1px 2px rgba(0, 0, 0, 0.06), 0 20px 50px -24px rgba(0, 0, 0, 0.22);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0f0f0f;
+  --foreground: #ebebeb;
+  --card: #161616;
+  --card-foreground: #ebebeb;
+  --popover: #161616;
+  --popover-foreground: #ebebeb;
+  --primary: #ebebeb;
+  --primary-foreground: #0f0f0f;
+  --secondary: #1f1f1f;
+  --secondary-foreground: #ebebeb;
+  --muted: #1a1a1a;
+  --muted-foreground: #8c8c8c;
+  --accent: #262626;
+  --accent-foreground: #ebebeb;
+  --border: #232323;
+  --input: #2c2c2c;
+  --ring: #ebebeb;
+  --canvas: #161616;
+  --panel: #0f0f0f;
+  --board: #1a1a1a;
+  --placeholder: #222222;
+  --pill: rgba(40, 40, 40, 0.72);
+  --pill2: rgba(56, 56, 56, 0.88);
+  --shadow-panel-value: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-board-value: 0 1px 2px rgba(0, 0, 0, 0.4), 0 20px 50px -24px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
 }
 
 @layer base {
@@ -85,23 +126,31 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    letter-spacing: -0.02em;
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--lime);
+    color: #000;
+  }
+  :focus-visible {
+    outline-color: var(--color-ring);
   }
 }
 
 @utility meta {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   color: var(--color-muted-foreground);
 }
 
 @utility eyebrow {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--color-muted-foreground);
 }
 
@@ -113,4 +162,12 @@
     linear-gradient(-45deg, transparent 75%, var(--color-placeholder) 75%);
   background-size: 12px 12px;
   background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+/* frosted pill, as in Primary Taste's bar */
+@utility pill {
+  background: var(--pill);
+  backdrop-filter: var(--frost);
+  -webkit-backdrop-filter: var(--frost);
+  transition: background 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }

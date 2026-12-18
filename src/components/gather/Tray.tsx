@@ -56,9 +56,9 @@ export function Tray({ c }: { c: Collection }) {
         <span className="meta">
           {counts.ready} collected · {c.boardOrder.length} on boards{counts.failed ? ` · ${counts.failed} failed` : ""}{counts.link ? ` · ${counts.link} link-only` : ""}
         </span>
-        <div className="ml-2 flex rounded-sm border bg-background p-0.5" role="radiogroup" aria-label="Filter media">
+        <div className="ml-2 flex rounded-[10px] bg-secondary p-0.5" role="radiogroup" aria-label="Filter media">
           {(["all", "image", "video"] as const).map((f) => (
-            <button key={f} role="radio" aria-checked={filter === f} onClick={() => setFilter(f)} className={cn("h-5 rounded-[2px] px-2 text-[11px]", filter === f ? "bg-foreground text-background" : "text-muted-foreground")}>
+            <button key={f} role="radio" aria-checked={filter === f} onClick={() => setFilter(f)} className={cn("h-5 rounded-[8px] px-2 text-[11px]", filter === f ? "bg-foreground text-background" : "text-muted-foreground")}>
               {f === "all" ? "All" : f === "image" ? "Images" : "Videos"}
             </button>
           ))}
@@ -80,7 +80,7 @@ export function Tray({ c }: { c: Collection }) {
               <button className="checker relative flex aspect-video items-center justify-center overflow-hidden rounded-t-sm" onClick={() => checked && selectTile(a.id)} aria-label={checked ? `Select ${a.name} on board` : a.name}>
                 <Thumb a={a} />
                 <span className="absolute left-1 top-1 rounded-[2px] bg-foreground/70 px-1 font-mono text-[9px] uppercase text-background">{a.kind === "embed" ? "embed" : a.ext}</span>
-                {checked && <span className="absolute right-1 top-1 rounded-[2px] bg-primary px-1 font-mono text-[9px] text-primary-foreground">ON BOARD</span>}
+                {checked && <span className="absolute right-1 top-1 rounded-[5px] bg-lime px-1.5 py-px font-mono text-[9px] text-black">ON BOARD</span>}
               </button>
               <div className="flex items-start gap-1.5 p-1.5">
                 <Checkbox

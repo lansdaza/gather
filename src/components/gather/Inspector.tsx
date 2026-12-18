@@ -17,9 +17,9 @@ import { TilePreview } from "./TilePreview";
 
 function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: { v: T; l: string }[]; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-sm border bg-background p-0.5">
+    <div role="radiogroup" aria-label={label} className="flex rounded-[10px] bg-secondary p-0.5">
       {options.map((o) => (
-        <button key={o.v} role="radio" aria-checked={value === o.v} onClick={() => onChange(o.v)} className={cn("h-6 flex-1 rounded-[2px] px-2 text-[11px] font-medium", value === o.v ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
+        <button key={o.v} role="radio" aria-checked={value === o.v} onClick={() => onChange(o.v)} className={cn("h-6 flex-1 rounded-[8px] px-2 text-[11px] font-medium", value === o.v ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
           {o.l}
         </button>
       ))}
@@ -43,7 +43,7 @@ function NumField({ label, value, min, max, onChange }: { label: string; value: 
       <input type="number" min={min} max={max} value={value} onChange={(e) => {
         const n = Math.round(Number(e.target.value));
         if (Number.isFinite(n)) onChange(Math.max(min, Math.min(max, n)));
-      }} className="h-7 w-20 rounded-sm border bg-background px-2 text-right font-mono text-xs outline-none focus:border-ring" />
+      }} className="h-7 w-20 rounded-lg bg-secondary px-2 text-right font-mono text-xs outline-none focus:ring-2 focus:ring-ring" />
     </label>
   );
 }
@@ -53,9 +53,9 @@ function BgPicker({ value, onChange }: { value: string; onChange: (v: string) =>
   return (
     <div className="flex items-center gap-1.5">
       {(["#000000", "#ffffff"] as const).map((c) => (
-        <button key={c} aria-label={c === "#000000" ? "Black background" : "White background"} onClick={() => onChange(c)} className={cn("size-7 rounded-sm border", value === c && "ring-2 ring-primary ring-offset-1")} style={{ backgroundColor: c }} />
+        <button key={c} aria-label={c === "#000000" ? "Black background" : "White background"} onClick={() => onChange(c)} className={cn("size-7 rounded-sm border", value === c && "ring-2 ring-foreground ring-offset-2 ring-offset-background")} style={{ backgroundColor: c }} />
       ))}
-      <label className={cn("relative flex h-7 items-center gap-1.5 rounded-sm border bg-background px-2 text-[11px]", !isBW && "ring-2 ring-primary ring-offset-1")}>
+      <label className={cn("relative flex h-7 items-center gap-1.5 rounded-lg bg-secondary px-2 text-[11px]", !isBW && "ring-2 ring-foreground ring-offset-2 ring-offset-background")}>
         <span className="size-3.5 rounded-[2px] border" style={{ backgroundColor: value }} />
         Custom
         <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Custom background color" />
@@ -80,7 +80,7 @@ function BoardPanel({ c }: { c: Collection }) {
           <Label htmlFor="show-title" className="text-xs font-normal text-muted-foreground">Show title above tiles</Label>
           <Switch id="show-title" checked={s.showTitle} onCheckedChange={(v) => set({ showTitle: v })} />
         </div>
-        <input value={s.title} onChange={(e) => set({ title: e.target.value })} disabled={!s.showTitle} aria-label="Board title" className="h-7 w-full rounded-sm border bg-background px-2 text-xs outline-none focus:border-ring disabled:opacity-50" />
+        <input value={s.title} onChange={(e) => set({ title: e.target.value })} disabled={!s.showTitle} aria-label="Board title" className="h-7 w-full rounded-lg bg-secondary px-2 text-xs outline-none focus:ring-2 focus:ring-ring disabled:opacity-50" />
       </Row>
       <Row label="Dimensions">
         <NumField label="Tile width" value={s.tileW} min={320} max={3840} onChange={(n) => set({ tileW: n, tileH: Math.round((n * 9) / 16) })} />
@@ -225,7 +225,7 @@ function ExportPanel({ c }: { c: Collection }) {
   return (
     <div className="space-y-5">
       {task && (
-        <div className="space-y-1.5 rounded-sm border bg-background p-2.5" role="status">
+        <div className="space-y-1.5 rounded-xl bg-secondary p-3" role="status">
           <div className="flex items-center justify-between text-xs"><span className="truncate">{task.label}</span><button className="meta underline" onClick={() => abort?.abort()}>Cancel</button></div>
           <Progress value={(task.done / Math.max(1, task.total)) * 100} className="h-1" />
         </div>
@@ -275,7 +275,7 @@ export function Inspector({ c }: { c: Collection }) {
       <div className="flex items-center gap-1 border-b px-2 py-1.5">
         {(["board", "tile", "export"] as const).map((t) => (
           <button key={t} onClick={() => setTab(t)} disabled={t === "tile" && !asset} title={t === "tile" && !asset ? "Select a tile on a board" : undefined}
-            className={cn("h-7 rounded-sm px-2.5 text-xs font-medium capitalize disabled:opacity-40", current === t ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}>
+            className={cn("h-7 rounded-lg px-2.5 text-xs font-medium capitalize disabled:opacity-40", current === t ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}>
             {t}
           </button>
         ))}
