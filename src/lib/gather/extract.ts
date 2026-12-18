@@ -22,6 +22,7 @@ export interface ExtractResult {
   title?: string;
   siteName?: string;
   author?: string;
+  description?: string;
   candidates: Candidate[];
   unresolvedVideos?: number;
 }
@@ -196,6 +197,7 @@ export function extractMedia(htmlRaw: string, baseUrl: string): ExtractResult {
       if (prop === "og:site_name" && a.content) result.siteName = a.content.slice(0, 120);
       if ((prop === "author" || prop === "article:author") && a.content) result.author = a.content.slice(0, 160);
       if (prop === "og:title" && a.content) result.title = a.content.slice(0, 200);
+      if ((prop === "og:description" || (prop === "description" && !result.description)) && a.content) result.description = decodeEntities(a.content.trim()).slice(0, 400);
       continue;
     }
 

@@ -88,6 +88,7 @@ export const Route = createFileRoute("/api/collect")({
             title: extracted.title,
             siteName: extracted.siteName,
             author: extracted.author,
+            description: extracted.description,
             scanNote:
               "Standard scan; dynamic content may be missing." +
               (extracted.unresolvedVideos ? ` ${extracted.unresolvedVideos} video player${extracted.unresolvedVideos === 1 ? " has" : "s have"} no source in the page HTML (loaded by JavaScript) and were not collected.` : "") +
