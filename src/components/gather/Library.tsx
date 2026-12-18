@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { blobKey, db } from "@/lib/gather/db";
 import { loadImage } from "@/lib/gather/media";
 import type { Asset, Collection } from "@/lib/gather/types";
+import { innerUrl, picks } from "@/lib/library/picks";
 
 const KEY = "gather:library-key", WHO = "gather:library-by";
 const getKey = () => { try { return localStorage.getItem(KEY) ?? ""; } catch { return ""; } };
@@ -31,14 +32,6 @@ async function jpeg(blob: Blob, max: number): Promise<{ data: Blob; w: number; h
   return { data, w: c.width, h: c.height };
 }
 
-/** The images worth keeping: what's on the boards first, in board order, then the rest of the ready images. */
-function picks(c: Collection): Asset[] {
-  const ok = (a: Asset) => a.kind === "image" && a.status === "ready" && !a.excluded && a.mime !== "image/svg+xml";
-  const on = c.boardOrder.map((id) => c.assets.find((a) => a.id === id)).filter((a): a is Asset => !!a && ok(a));
-  const rest = c.assets.filter((a) => ok(a) && !c.boardOrder.includes(a.id)).sort((a, b) => a.pageOrder - b.pageOrder);
-  return [...on, ...rest].slice(0, 24);
-}
-
 function KeyField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <label className="grid gap-1 text-xs">
@@ -54,7 +47,7 @@ export function SaveToLibrary({ c }: { c: Collection }) {
   const host = (() => { try { return c.sourceUrl ? new URL(c.sourceUrl).host.replace(/^www\./, "") : ""; } catch { return ""; } })();
   const [f, setF] = useState({ title: c.name, studio: c.siteName || c.author || "", client: "", year: "", tags: "", notes: "", by: "", key: "" });
   useEffect(() => { if (open) setF((x) => ({ ...x, title: c.name, studio: x.studio || c.siteName || c.author || "", key: getKey(), by: (() => { try { return localStorage.getItem(WHO) ?? ""; } catch { return ""; } })() })); }, [open, c.name, c.siteName, c.author]);
-  const list = picks(c);
+  const { list, skipped } = picks(c);
   const field = (k: keyof typeof f, label: string, ph = "") => (
     <label className="grid gap-1 text-xs">
       <span className="text-muted-foreground">{label}</span>
@@ -75,7 +68,7 @@ export function SaveToLibrary({ c }: { c: Collection }) {
         const [l, s] = await Promise.all([jpeg(blob, 1600), jpeg(blob, 800)]);
         await call("PUT", `/api/library?p=${id}&n=${images.length}&s=l`, f.key, l.data, "image/jpeg");
         await call("PUT", `/api/library?p=${id}&n=${images.length}&s=s`, f.key, s.data, "image/jpeg");
-        images.push({ n: images.length, w: l.w, h: l.h, name: a.name, source: a.sourceUrl });
+        images.push({ n: images.length, w: l.w, h: l.h, name: a.name, source: a.sourceUrl ? innerUrl(a.sourceUrl) : undefined });
       }
       setBusy("Saving");
       await call("POST", "/api/library", f.key, JSON.stringify({ op: "commit", id, title: f.title, studio: f.studio, client: f.client, year: f.year, url: c.sourceUrl, by: f.by,
@@ -97,7 +90,7 @@ export function SaveToLibrary({ c }: { c: Collection }) {
           <DialogHeader>
             <DialogTitle>Save to Primary's library</DialogTitle>
             <DialogDescription>
-              {list.length} image{list.length === 1 ? "" : "s"}, what's on your boards first. The whole team can find it from Claude and Primary Taste. {host && `From ${host}.`}
+              {list.length} image{list.length === 1 ? "" : "s"}, what's on your boards first.{skipped > 0 && ` Left out ${skipped} small, duplicate or cropped cop${skipped === 1 ? "y" : "ies"}.`} The whole team can find it from Claude and Primary Taste. {host && `From ${host}.`}
             </DialogDescription>
           </DialogHeader>
           <div className="flex gap-1 overflow-x-auto pb-1">
