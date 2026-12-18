@@ -83,6 +83,14 @@ function resolve(u: string, base: string): string | null {
     const r = new URL(t, base);
     if (r.protocol !== "http:" && r.protocol !== "https:") return null;
     r.hash = "";
+    // Next.js and Vercel image proxies serve a resized copy; the original file sits behind ?url=
+    const inner = /^\/_(next|vercel)\/image\/?$/.test(r.pathname) ? r.searchParams.get("url") : null;
+    if (inner) {
+      try {
+        const o = new URL(inner, r.origin);
+        if (o.protocol === "https:" || o.protocol === "http:") { o.hash = ""; return o.toString(); }
+      } catch { /* keep the proxy URL */ }
+    }
     return r.toString();
   } catch {
     return null;
