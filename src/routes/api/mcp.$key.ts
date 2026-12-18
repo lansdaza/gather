@@ -121,7 +121,7 @@ async function callTool(name: string, a: Record<string, any>, signal: AbortSigna
           const len = Number(r.headers.get("content-length") || 0);
           if (!r.ok || !IMG_TYPES.includes(ct) || len > ONE_IMG) { await r.body?.cancel(); continue; }
           const buf = await r.arrayBuffer();
-          if (buf.byteLength > ONE_IMG || buf.byteLength < 2000) continue;
+          if (buf.byteLength > ONE_IMG || buf.byteLength < 12000) continue; // skips icons and thumbnails
           total += buf.byteLength;
           content.push({ type: "image", data: b64(buf), mimeType: ct });
           out.push({ still: out.length + 1, source: c.url, alt: c.alt, width: c.declaredWidth, height: c.declaredHeight });
