@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { deleteProject, getImage, putImage, readIndex, readProject, saveProject, slug, teamKeyOk, type LibProject } from "@/lib/library/server";
+import { deleteProject, getImage, setCover, putImage, readIndex, readProject, saveProject, slug, teamKeyOk, type LibProject } from "@/lib/library/server";
 import { rateLimit, sameOriginOk } from "@/lib/gather/net";
 
 const MAX_IMG = 2.5 * 1024 * 1024;
@@ -64,11 +64,13 @@ export const Route = createFileRoute("/api/library")({
             url: /^https?:\/\//.test(str(b.url, 600)) ? str(b.url, 600) : undefined, year: str(b.year, 8) || undefined,
             tags: (Array.isArray(b.tags) ? b.tags : []).map((t) => str(t, 32)).filter(Boolean).slice(0, 12),
             notes: str(b.notes, 600) || undefined, savedAt: prev?.savedAt ?? Date.now(), by: str(b.by, 60) || undefined, images,
+            cover: Number.isInteger(b.cover) && images.some((im) => im.n === b.cover) ? (b.cover as number) : prev?.cover !== undefined && images.some((im) => im.n === prev.cover) ? prev.cover : undefined,
           };
           await saveProject(p);
           return json({ ok: true, id });
         }
         if (b.op === "delete") return json({ ok: await deleteProject(str(b.id, 64)) });
+        if (b.op === "cover") return json({ ok: await setCover(str(b.id, 64), Number(b.n)) });
         return json({ error: "Unknown op." }, 400);
       },
     },

@@ -124,7 +124,7 @@ function Thumb({ a }: { a: Asset }) {
   return <div className="h-14 w-20 shrink-0 overflow-hidden rounded-sm bg-muted">{src && <img src={src} alt="" className="h-full w-full object-cover" />}</div>;
 }
 
-interface Entry { id: string; title: string; studio: string; year?: string; count: number; savedAt: number; by?: string }
+interface Entry { id: string; title: string; studio: string; year?: string; count: number; savedAt: number; by?: string; cover?: number }
 
 export function LibraryButton() {
   const [open, setOpen] = useState(false);
@@ -161,7 +161,7 @@ export function LibraryButton() {
             <div className="grid max-h-[60vh] grid-cols-3 gap-3 overflow-y-auto">
               {(items ?? []).map((e) => (
                 <figure key={e.id} className="group relative m-0">
-                  <img src={`/api/library?p=${e.id}&n=0&s=s&k=${encodeURIComponent(key)}`} alt="" className="aspect-[4/3] w-full rounded-sm bg-muted object-cover" />
+                  <img src={`/api/library?p=${e.id}&n=${e.cover ?? 0}&s=s&k=${encodeURIComponent(key)}`} alt="" className="aspect-[4/3] w-full rounded-sm bg-muted object-cover" />
                   <figcaption className="mt-1 text-xs"><b className="font-medium">{e.title}</b><span className="block text-muted-foreground">{e.studio}{e.year ? ` · ${e.year}` : ""} · {e.count} images{e.by ? ` · ${e.by}` : ""}</span></figcaption>
                   <Button variant="ghost" size="iconSm" className="absolute right-1 top-1 bg-background/80 opacity-0 group-hover:opacity-100" aria-label={`Remove ${e.title}`} onClick={() => void del(e)}><Trash2 /></Button>
                 </figure>

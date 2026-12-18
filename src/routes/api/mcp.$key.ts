@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { extractMedia } from "@/lib/gather/extract";
 import { FetchRejection, rateLimit, readTextBounded, safeFetch, validatePublicUrl } from "@/lib/gather/net";
-import { getImage, readIndex, readProject, sameKey, search, type LibEntry } from "@/lib/library/server";
+import { getImage, readIndex, readProject, sameKey, search, type LibEntry, coverFirst } from "@/lib/library/server";
 
 /* The Primary Library connector. A Model Context Protocol server over plain HTTP (JSON-RPC, no sessions),
    behind a secret path: /api/mcp/<MCP_KEY>. Claude, and Primary Taste through the viewer's own connection, call it.
@@ -71,7 +71,7 @@ async function callTool(name: string, a: Record<string, any>, signal: AbortSigna
     const withImg = a.images !== false, content: Content[] = [], out = [];
     let k = 0;
     for (const e of hits) {
-      const img = withImg ? await getImage(e.id, 0, "s") : null;
+      const img = withImg ? await getImage(e.id, e.cover ?? 0, "s") : null;
       if (img) content.push({ type: "image", data: b64(img), mimeType: "image/jpeg" });
       out.push(entryOut(e, img ? ++k : null));
     }
@@ -83,7 +83,7 @@ async function callTool(name: string, a: Record<string, any>, signal: AbortSigna
     if (!p) return { content: [text(`No project with id ${a.id}.`)], isError: true };
     const n = Math.min(12, Math.max(1, a.limit ?? 6)), size = a.size === "large" ? "l" : "s", content: Content[] = [], imgs = [];
     let k = 0;
-    for (const im of p.images.slice(0, n)) {
+    for (const im of coverFirst(p).slice(0, n)) {
       const buf = await getImage(p.id, im.n, size);
       if (!buf) continue;
       content.push({ type: "image", data: b64(buf), mimeType: "image/jpeg" });

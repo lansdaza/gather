@@ -20,6 +20,7 @@ export interface LibProject {
   notes?: string;
   savedAt: number;
   by?: string;
+  cover?: number; // the n of the image that stands for the project; the first image when unset
   images: LibImage[];
 }
 export type LibEntry = Omit<LibProject, "images" | "notes"> & { count: number };
@@ -55,6 +56,18 @@ export async function saveProject(p: LibProject) {
   idx.unshift({ ...rest, count: images.length });
   await s.setJSON("index", idx);
 }
+/** Choose which image stands for a project, without moving it in the index. */
+export async function setCover(id: string, n: number): Promise<boolean> {
+  const p = await readProject(id);
+  if (!p || !p.images.some((im) => im.n === n)) return false;
+  p.cover = n;
+  const s = store();
+  await s.setJSON(`p/${p.id}`, p);
+  await s.setJSON("index", (await readIndex()).map((e) => (e.id === id ? { ...e, cover: n } : e)));
+  return true;
+}
+/** The project's images with its cover first. */
+export const coverFirst = (p: LibProject) => { const c = p.cover ?? p.images[0]?.n; return [...p.images.filter((im) => im.n === c), ...p.images.filter((im) => im.n !== c)]; };
 export async function deleteProject(id: string) {
   const p = await readProject(id);
   if (!p) return false;
