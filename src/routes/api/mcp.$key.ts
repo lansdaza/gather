@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { extractMedia } from "@/lib/gather/extract";
 import { FetchRejection, rateLimit, readTextBounded, safeFetch, validatePublicUrl } from "@/lib/gather/net";
-import { getImage, readIndex, readProject, sameKey, search, type LibEntry, coverFirst } from "@/lib/library/server";
+import { BENTO_N, getImage, readIndex, readProject, sameKey, search, type LibEntry, framesFirst } from "@/lib/library/server";
 
 /* The Primary Library connector. A Model Context Protocol server over plain HTTP (JSON-RPC, no sessions),
    behind a secret path: /api/mcp/<MCP_KEY>. Claude, and Primary Taste through the viewer's own connection, call it.
@@ -23,13 +23,14 @@ const TOOLS = [
         studio: { type: "string", description: "Only projects by this studio." },
         tag: { type: "string", description: "Only projects with this tag." },
         limit: { type: "integer", minimum: 1, maximum: 12, description: "Default 8." },
-        images: { type: "boolean", description: "Attach cover images (default true)." },
+        images: { type: "boolean", description: "Attach an image per project (default true)." },
+        look: { type: "string", enum: ["cover", "bento"], description: "cover (default) is the one image that stands for the project. bento is a board of up to six of its frames, so the whole brand can be judged at a glance; projects without one fall back to the cover." },
       },
     },
   },
   {
     name: "get_project",
-    description: "One project from the library with up to `limit` of its images, in the order the team kept them.",
+    description: "One project from the library with up to `limit` of its images. Its bento frames come first, in the bento's order, then the rest as the team kept them.",
     inputSchema: {
       type: "object",
       required: ["id"],
@@ -63,7 +64,7 @@ const TOOLS = [
 type Content = { type: "text"; text: string } | { type: "image"; data: string; mimeType: string };
 const b64 = (buf: ArrayBuffer) => Buffer.from(buf).toString("base64");
 const text = (o: unknown): Content => ({ type: "text", text: typeof o === "string" ? o : JSON.stringify(o) });
-const entryOut = (e: LibEntry, still: number | null) => ({ id: e.id, title: e.title, studio: e.studio, client: e.client, year: e.year, url: e.url, tags: e.tags, images: e.count, still });
+const entryOut = (e: LibEntry, still: number | null, look?: string) => ({ id: e.id, title: e.title, studio: e.studio, client: e.client, year: e.year, url: e.url, tags: e.tags, images: e.count, bento: e.bento ?? null, still, ...(look ? { look } : {}) });
 
 async function callTool(name: string, a: Record<string, any>, signal: AbortSignal): Promise<{ content: Content[]; isError?: boolean }> {
   if (name === "search_library") {
@@ -71,9 +72,10 @@ async function callTool(name: string, a: Record<string, any>, signal: AbortSigna
     const withImg = a.images !== false, content: Content[] = [], out = [];
     let k = 0;
     for (const e of hits) {
-      const img = withImg ? await getImage(e.id, e.cover ?? 0, "s") : null;
+      const board = withImg && a.look === "bento" && e.bento?.length ? await getImage(e.id, BENTO_N, "s") : null;
+      const img = board ?? (withImg ? await getImage(e.id, e.cover ?? 0, "s") : null);
       if (img) content.push({ type: "image", data: b64(img), mimeType: "image/jpeg" });
-      out.push(entryOut(e, img ? ++k : null));
+      out.push(entryOut(e, img ? ++k : null, withImg && a.look === "bento" ? (board ? "bento" : "cover") : undefined));
     }
     content.push(text({ kind: "library", count: out.length, results: out, note: out.length ? undefined : "Nothing in Primary's library matches. Try fewer words, or list_studios." }));
     return { content };
@@ -83,7 +85,7 @@ async function callTool(name: string, a: Record<string, any>, signal: AbortSigna
     if (!p) return { content: [text(`No project with id ${a.id}.`)], isError: true };
     const n = Math.min(12, Math.max(1, a.limit ?? 6)), size = a.size === "large" ? "l" : "s", content: Content[] = [], imgs = [];
     let k = 0;
-    for (const im of coverFirst(p).slice(0, n)) {
+    for (const im of framesFirst(p).slice(0, n)) {
       const buf = await getImage(p.id, im.n, size);
       if (!buf) continue;
       content.push({ type: "image", data: b64(buf), mimeType: "image/jpeg" });

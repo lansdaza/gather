@@ -21,6 +21,7 @@ export interface LibProject {
   savedAt: number;
   by?: string;
   cover?: number; // the n of the image that stands for the project; the first image when unset
+  bento?: number[]; // up to six frames, cover first, that show the whole brand at a glance; composed into image BENTO_N
   images: LibImage[];
 }
 export type LibEntry = Omit<LibProject, "images" | "notes"> & { count: number };
@@ -28,6 +29,9 @@ export type LibEntry = Omit<LibProject, "images" | "notes"> & { count: number };
 const store = () => getStore({ name: "primary-library", consistency: "strong" });
 
 export const imgKey = (id: string, n: number, size: "l" | "s") => `img/${id}/${n}.${size}.jpg`;
+/** The composed bento (six frames on one board) is stored as image 100, beside the project's own images 0 to 99. */
+export const BENTO_N = 100;
+const okN = (n: number) => Number.isInteger(n) && n >= 0 && n <= BENTO_N;
 export const cleanId = (s: string) => /^[a-z0-9-]{6,64}$/.test(s) ? s : "";
 
 export function slug(s: string): string {
@@ -45,7 +49,7 @@ export async function putImage(id: string, n: number, size: "l" | "s", data: Arr
   await store().set(imgKey(id, n, size), data, { metadata: { type: "image/jpeg" } });
 }
 export async function getImage(id: string, n: number, size: "l" | "s"): Promise<ArrayBuffer | null> {
-  if (!cleanId(id) || !Number.isInteger(n) || n < 0 || n > 99) return null;
+  if (!cleanId(id) || !okN(n)) return null;
   return (await store().get(imgKey(id, n, size), { type: "arrayBuffer" })) as ArrayBuffer | null;
 }
 export async function saveProject(p: LibProject) {
@@ -66,15 +70,33 @@ export async function setCover(id: string, n: number): Promise<boolean> {
   await s.setJSON("index", (await readIndex()).map((e) => (e.id === id ? { ...e, cover: n } : e)));
   return true;
 }
+/** Choose the frames that make up a project's bento, cover first. The composed board is uploaded separately as BENTO_N. */
+export async function setBento(id: string, ns: number[]): Promise<boolean> {
+  const p = await readProject(id);
+  if (!p) return false;
+  const have = new Set(p.images.map((im) => im.n)), list = [...new Set(ns)].filter((n) => have.has(n)).slice(0, 6);
+  if (!list.length) return false;
+  p.bento = list;
+  const s = store();
+  await s.setJSON(`p/${p.id}`, p);
+  await s.setJSON("index", (await readIndex()).map((e) => (e.id === id ? { ...e, bento: list } : e)));
+  return true;
+}
 /** The project's images with its cover first. */
 export const coverFirst = (p: LibProject) => { const c = p.cover ?? p.images[0]?.n; return [...p.images.filter((im) => im.n === c), ...p.images.filter((im) => im.n !== c)]; };
+/** The bento's frames first, in their order, then everything else; the cover leads when there is no bento. */
+export const framesFirst = (p: LibProject) => {
+  if (!p.bento?.length) return coverFirst(p);
+  const pick = p.bento.map((n) => p.images.find((im) => im.n === n)).filter(Boolean) as LibImage[];
+  return [...pick, ...p.images.filter((im) => !p.bento!.includes(im.n))];
+};
 export async function deleteProject(id: string) {
   const p = await readProject(id);
   if (!p) return false;
   const s = store();
-  for (const im of p.images) {
-    await s.delete(imgKey(id, im.n, "l"));
-    await s.delete(imgKey(id, im.n, "s"));
+  for (const n of [...p.images.map((im) => im.n), BENTO_N]) {
+    await s.delete(imgKey(id, n, "l"));
+    await s.delete(imgKey(id, n, "s"));
   }
   await s.delete(`p/${id}`);
   await s.setJSON("index", (await readIndex()).filter((e) => e.id !== id));

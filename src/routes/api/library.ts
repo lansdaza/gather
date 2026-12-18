@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { deleteProject, getImage, setCover, putImage, readIndex, readProject, saveProject, slug, teamKeyOk, type LibProject } from "@/lib/library/server";
+import { BENTO_N, deleteProject, getImage, setBento, setCover, putImage, readIndex, readProject, saveProject, slug, teamKeyOk, type LibProject } from "@/lib/library/server";
 import { rateLimit, sameOriginOk } from "@/lib/gather/net";
 
 const MAX_IMG = 2.5 * 1024 * 1024;
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/api/library")({
       PUT: async ({ request }) => {
         if (!sameOriginOk(request) || !teamKeyOk(request)) return json({ error: "Library key needed." }, 401);
         const u = new URL(request.url), id = u.searchParams.get("p") ?? "", n = Number(u.searchParams.get("n")), size = u.searchParams.get("s") === "l" ? "l" : "s";
-        if (!/^[a-z0-9-]{6,64}$/.test(id) || !Number.isInteger(n) || n < 0 || n > 99) return json({ error: "Bad image address." }, 400);
+        if (!/^[a-z0-9-]{6,64}$/.test(id) || !Number.isInteger(n) || n < 0 || n > BENTO_N) return json({ error: "Bad image address." }, 400);
         if ((request.headers.get("content-type") ?? "") !== "image/jpeg") return json({ error: "Send a JPEG." }, 415);
         const buf = await request.arrayBuffer();
         if (buf.byteLength > MAX_IMG || buf.byteLength < 100) return json({ error: "Image too large." }, 413);
@@ -64,6 +64,7 @@ export const Route = createFileRoute("/api/library")({
             url: /^https?:\/\//.test(str(b.url, 600)) ? str(b.url, 600) : undefined, year: str(b.year, 8) || undefined,
             tags: (Array.isArray(b.tags) ? b.tags : []).map((t) => str(t, 32)).filter(Boolean).slice(0, 12),
             notes: str(b.notes, 600) || undefined, savedAt: prev?.savedAt ?? Date.now(), by: str(b.by, 60) || undefined, images,
+            bento: prev?.bento?.every((n) => images.some((im) => im.n === n)) ? prev.bento : undefined,
             cover: Number.isInteger(b.cover) && images.some((im) => im.n === b.cover) ? (b.cover as number) : prev?.cover !== undefined && images.some((im) => im.n === prev.cover) ? prev.cover : undefined,
           };
           await saveProject(p);
@@ -71,6 +72,7 @@ export const Route = createFileRoute("/api/library")({
         }
         if (b.op === "delete") return json({ ok: await deleteProject(str(b.id, 64)) });
         if (b.op === "cover") return json({ ok: await setCover(str(b.id, 64), Number(b.n)) });
+        if (b.op === "bento") return json({ ok: await setBento(str(b.id, 64), (Array.isArray(b.n) ? b.n : []).map(Number).filter(Number.isInteger)) });
         return json({ error: "Unknown op." }, 400);
       },
     },
