@@ -1,0 +1,116 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-board: var(--board);
+  --color-placeholder: var(--placeholder);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --shadow-panel: var(--shadow-panel-value);
+  --shadow-board: var(--shadow-board-value);
+}
+
+:root {
+  --radius: 0.25rem;
+  --background: oklch(0.975 0.005 85);
+  --foreground: oklch(0.18 0.005 70);
+  --card: oklch(0.985 0.006 85);
+  --card-foreground: oklch(0.18 0.005 70);
+  --popover: oklch(0.99 0.004 85);
+  --popover-foreground: oklch(0.18 0.005 70);
+  --primary: oklch(0.6 0.165 42);
+  --primary-foreground: oklch(0.99 0.004 85);
+  --secondary: oklch(0.945 0.006 80);
+  --secondary-foreground: oklch(0.22 0.005 70);
+  --muted: oklch(0.945 0.006 80);
+  --muted-foreground: oklch(0.52 0.008 70);
+  --accent: oklch(0.935 0.008 75);
+  --accent-foreground: oklch(0.18 0.005 70);
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.89 0.006 75);
+  --input: oklch(0.87 0.006 75);
+  --ring: oklch(0.6 0.165 42);
+  --canvas: oklch(0.915 0.003 80);
+  --panel: oklch(0.985 0.006 85);
+  --board: oklch(1 0 0);
+  --placeholder: oklch(0.92 0.006 75);
+  --warning: oklch(0.62 0.13 70);
+  --success: oklch(0.55 0.1 150);
+  --shadow-panel-value: 0 1px 2px oklch(0.2 0.01 70 / 0.05);
+  --shadow-board-value: 0 1px 2px oklch(0.2 0.01 70 / 0.06), 0 8px 24px -12px oklch(0.2 0.01 70 / 0.12);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+}
+
+@utility meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--color-muted-foreground);
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-muted-foreground);
+}
+
+@utility checker {
+  background-image:
+    linear-gradient(45deg, var(--color-placeholder) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--color-placeholder) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--color-placeholder) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--color-placeholder) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
